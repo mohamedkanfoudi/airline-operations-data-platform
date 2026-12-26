@@ -1,0 +1,65 @@
+name: airline-platform
+
+services:
+  postgres:
+    image: postgres:16.6
+    container_name: airline-postgres
+    environment:
+      POSTGRES_DB: airline_ops
+      POSTGRES_USER: airline_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only_change_me}
+    ports: ["5432:5432"]
+    command: ["postgres","-c","wal_level=logical","-c","max_replication_slots=10","-c","max_wal_senders=10"]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./source-database/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U airline_app -d airline_ops"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [airline]
+
+  redpanda:
+    image: redpandadata/redpanda:v24.3.6
+    container_name: airline-redpanda
+    command: ["redpanda","start","--overprovisioned","--smp","1","--memory","1G","--reserve-memory","0M","--node-id","0","--check=false","--kafka-addr","internal://0.0.0.0:9092,external://0.0.0.0:19092","--advertise-kafka-addr","internal://redpanda:9092,external://localhost:19092"]
+    ports: ["19092:19092","9644:9644"]
+    healthcheck:
+      test: ["CMD-SHELL","rpk cluster health --brokers=localhost:9092"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [airline]
+
+  connect:
+    image: quay.io/debezium/connect:2.7.3.Final
+    container_name: airline-debezium-connect
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+    environment:
+      BOOTSTRAP_SERVERS: redpanda:9092
+      GROUP_ID: airline-connect-cluster
+      CONFIG_STORAGE_TOPIC: airline_connect_configs
+      OFFSET_STORAGE_TOPIC: airline_connect_offsets
+      STATUS_STORAGE_TOPIC: airline_connect_status
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+      ENABLE_DEBEZIUM_SCRIPTING: "false"
+    ports: ["8083:8083"]
+    healthcheck:
+      test: ["CMD-SHELL","curl -fsS http://localhost:8083/connectors >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks: [airline]
+
+volumes:
+  postgres_data:
+networks:
+  airline:
+    name: airline-platform-network
