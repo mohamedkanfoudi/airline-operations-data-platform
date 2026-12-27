@@ -2,7 +2,7 @@
 
 An enterprise-style airline data engineering portfolio focused on operational CDC, reliable event processing, historical airline data, Microsoft Fabric analytics and production-minded engineering.
 
-**Current status (27 December 2026):** local PostgreSQL → Debezium → Redpanda → Python consumer flow implemented and exercised. Historical ingestion and Fabric Lakehouse implementation have not started.
+**Current status (27 December 2026):** local PostgreSQL → Debezium → Redpanda → Python consumer flow implemented and exercised. The first Microsoft Fabric batch slice is also complete through Bronze and Silver; Gold/dbt/Power BI remain.
 
 Project control, roadmap and decisions: https://github.com/mohamedkanfoudi/airline-platform-control
 
@@ -30,6 +30,7 @@ The CDC-to-Fabric transport path will be selected only after a small compatibili
 ## Repository structure
 
 - `source-database/`: operational schema and migrations.
+- `fabric/`: Fabric notebook source exports, Lakehouse documentation and analytical implementation assets.
 - `consumer/`: CDC event consumer, dead-letter replay and tests.
 - `docs/`: local setup, source validation, failure scenarios and operational runbooks.
 - `docker-compose.yml`: local PostgreSQL, Redpanda, Debezium Connect and consumer stack.
@@ -55,4 +56,4 @@ See [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md). The local stack is a
 
 ## Project status
 
-The operational event foundation is partially complete. The next engineering milestone is a deterministic transactional flight command path and projection rebuild. In parallel, the project will move into a thin vertical slice of historical data landing and Fabric Bronze/Silver/Gold rather than waiting for every advanced failure scenario to be finished.
+The operational event foundation is partially complete. The first Fabric batch vertical slice has completed Bronze and Silver for BTS January 2026 and OurAirports (715,229 Silver rows verified). The next analytical milestone is the Gold dimensional model, preceded by explicit grain/key/metric definitions and a dbt compatibility spike. The operational transactional command path and projection rebuild remain open.
