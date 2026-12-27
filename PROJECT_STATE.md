@@ -46,9 +46,10 @@ The project targets Microsoft Fabric as its primary analytical platform. Move to
 The first Fabric slice is:
 1. Land the BTS month and OurAirports snapshots into OneLake Bronze.
 2. Transform and validate them with Fabric PySpark/SQL into Silver.
-3. Build a Gold flight-performance model with documented grain and measures.
-4. Publish a Power BI semantic model and a concise dashboard.
-5. Add the operational CDC feed to Fabric only after validating the supported bridge and its cost.
+3. Run a dbt adapter/runtime compatibility spike; select one supported writable Fabric target and document cost/authentication evidence.
+4. Build tested, documented dbt Gold flight-performance models with explicit grain and measures.
+5. Publish a Power BI semantic model and a concise dashboard.
+6. Add the operational CDC feed to Fabric only after validating the supported bridge and its cost.
 
 ## Safety and cost
 - No secrets, raw bulk datasets or private operational data in Git.
