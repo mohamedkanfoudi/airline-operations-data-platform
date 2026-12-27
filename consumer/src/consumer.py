@@ -1,4 +1,4 @@
-﻿import json
+import json
 import logging
 import os
 import signal
@@ -193,6 +193,58 @@ def apply_event(conn, event):
     return "APPLIED"
 
 
+
+
+def record_failure(conn, msg, error, max_attempts=5):
+    """Persist a failed Kafka message and dead-letter it after max_attempts."""
+    topic = msg.topic()
+    partition = msg.partition()
+    offset = msg.offset()
+    raw_value = msg.value().decode("utf-8", errors="replace") if msg.value() else None
+    message_key = msg.key().decode("utf-8", errors="replace") if msg.key() else None
+
+    with conn.transaction():
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO consumer_message_failures (
+                    source_topic, source_partition, source_offset,
+                    attempts, last_error_type, last_error_message
+                )
+                VALUES (%s, %s, %s, 1, %s, %s)
+                ON CONFLICT (source_topic, source_partition, source_offset)
+                DO UPDATE SET
+                    attempts = consumer_message_failures.attempts + 1,
+                    last_error_type = EXCLUDED.last_error_type,
+                    last_error_message = EXCLUDED.last_error_message,
+                    last_failed_at = now()
+                RETURNING attempts
+                """,
+                (topic, partition, offset, type(error).__name__, str(error)),
+            )
+            attempts = cur.fetchone()[0]
+
+            if attempts >= max_attempts:
+                cur.execute(
+                    """
+                    INSERT INTO dead_letter_events (
+                        source_topic, source_partition, source_offset,
+                        message_key, original_message, attempts,
+                        error_type, error_message
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (source_topic, source_partition, source_offset)
+                    DO NOTHING
+                    """,
+                    (
+                        topic, partition, offset, message_key, raw_value,
+                        attempts, type(error).__name__, str(error),
+                    ),
+                )
+
+    return attempts
+
+
 def main():
     consumer = Consumer({
         "bootstrap.servers": os.getenv(
@@ -233,32 +285,68 @@ def main():
                 consumer.commit(message=msg, asynchronous=False)
                 continue
 
-            event = decode_event(msg.value().decode("utf-8"))
-            if event is None:
-                log.info("Skipping delete or empty Debezium record")
-                consumer.commit(message=msg, asynchronous=False)
-                continue
+            attempts = 0
 
-            result = apply_event(conn, event)
+            while True:
+                try:
+                    event = decode_event(msg.value().decode("utf-8"))
 
-            # Controlled failure injection: crash after DB commit but before Kafka offset commit.
-            fail_event_id = os.getenv("FAIL_AFTER_DB_COMMIT_EVENT_ID")
-            if result == "APPLIED" and fail_event_id == event["event_id"]:
-                log.error(
-                    "FAILPOINT: database committed event %s; exiting before Kafka offset commit",
-                    event["event_id"],
-                )
-                os._exit(86)
-            log.info(
-                "%s event=%s type=%s aggregate=%s version=%s",
-                result,
-                event["event_id"],
-                event["event_type"],
-                event["aggregate_id"],
-                event["aggregate_version"],
-            )
+                    if event is None:
+                        log.info("Skipping delete or empty Debezium record")
+                        break
 
-            # Commit Kafka offset only after the database transaction succeeds.
+                    result = apply_event(conn, event)
+
+                    # Controlled failure injection: DB committed, Kafka offset not committed.
+                    fail_event_id = os.getenv("FAIL_AFTER_DB_COMMIT_EVENT_ID")
+                    if result == "APPLIED" and fail_event_id == event["event_id"]:
+                        log.error(
+                            "FAILPOINT: database committed event %s; exiting before Kafka offset commit",
+                            event["event_id"],
+                        )
+                        os._exit(86)
+
+                    log.info(
+                        "%s event=%s type=%s aggregate=%s version=%s",
+                        result,
+                        event["event_id"],
+                        event["event_type"],
+                        event["aggregate_id"],
+                        event["aggregate_version"],
+                    )
+                    break
+
+                except (psycopg.OperationalError, psycopg.InterfaceError):
+                    log.exception(
+                        "PostgreSQL unavailable; retrying without committing Kafka offset"
+                    )
+                    try:
+                        conn.close()
+                    except Exception:
+                        pass
+
+                    time.sleep(5)
+                    conn = psycopg.connect(PG_DSN)
+
+                except Exception as exc:
+                    attempts = record_failure(conn, msg, exc, max_attempts=5)
+
+                    log.exception(
+                        "Message processing failed; attempt %s/5",
+                        attempts,
+                    )
+
+                    if attempts >= 5:
+                        log.error(
+                            "Message sent to dead-letter table: topic=%s partition=%s offset=%s",
+                            msg.topic(), msg.partition(), msg.offset(),
+                        )
+                        break
+
+                    time.sleep(min(2 ** (attempts - 1), 16))
+
+            # Offset commit is deliberately outside the processing exception handler.
+            # If it fails, the message can be replayed safely.
             consumer.commit(message=msg, asynchronous=False)
 
     finally:
@@ -273,4 +361,3 @@ if __name__ == "__main__":
     except Exception:
         log.exception("Consumer failed; message offset was not committed")
         sys.exit(1)
-
