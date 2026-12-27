@@ -1,7 +1,7 @@
 # Fabric MVP — Batch-First Analytical Vertical Slice
 
 **Target:** Microsoft Fabric Lakehouse on OneLake.  
-**Status:** planned; no Fabric workspace, capacity or cloud resources are provisioned by this document.  
+**Status:** Bronze and Silver initial batch slice implemented in the user's 60-day Fabric trial workspace; Gold/dbt/Power BI remain. This status records user-reported execution, not a reproducible deployment from a clean checkout.  
 **Control plan:** see the control repository ROADMAP.md and COMMIT_PLAN.md.
 
 ## Objective
@@ -92,9 +92,9 @@ Publish a semantic model over Gold:
 
 1. Profile local BTS and OurAirports files.
 2. Record accepted schemas and key strategy.
-3. Create the Fabric workspace/Lakehouse only after checking tenant availability and cost.
-4. Land Bronze files.
-5. Build Silver transformations and quarantine.
+3. [COMPLETED] Create the `airline_lakehouse` in the existing 60-day Fabric trial workspace; no additional capacity was created.
+4. [COMPLETED for the initial six-dataset slice] Land Bronze files.
+5. [COMPLETED for the initial six-dataset slice] Build Silver transformations, DQ flags and airport-reference exception handling. Full quarantine/restartability requirements remain open.
 6. Run the dbt adapter/runtime compatibility spike and record the selected target.
 7. Build dbt Gold fact/dimensions, tests and reconciliation.
 8. Publish semantic model and dashboard.
@@ -109,3 +109,20 @@ Publish a semantic model over Gold:
 - Full multi-tenant security framework.
 - Full CI/CD and Terraform automation.
 - Exactly-once claims across systems.
+
+
+## Actual execution evidence — 2026-12-27
+
+| Dataset | Bronze rows | Silver rows |
+|---|---:|---:|
+| BTS on-time January 2026 | 544,003 | 544,003 |
+| Airports | 86,602 | 86,602 |
+| Airport frequencies | 30,427 | 30,427 |
+| Countries | 249 | 249 |
+| Regions | 3,989 | 3,989 |
+| Runways | 49,959 | 49,959 |
+| **Total** | **715,229** | **715,229** |
+
+BTS date parsing was corrected for the actual source format. The candidate key `flight_date + carrier + flight_number + origin + destination` was complete and unique for all 544,003 records in this slice. No exact source-row duplicates or repeated selected-key groups were found. The only unmatched airport code observed was PBI (3,108 origin and 3,109 destination occurrences); those records were retained and flagged. All six Silver Delta paths passed read-back row-count verification. The user subsequently confirmed catalog registration was completed.
+
+The Fabric notebooks currently reside in `My workspace`. That workspace cannot be connected to a Git provider. Export notebook definitions into this repository under `fabric/notebooks/`. Lakehouse Delta tables and raw source files are not Git artifacts and must remain in OneLake/local data storage.
