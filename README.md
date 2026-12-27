@@ -21,9 +21,9 @@ The consumer includes event decoding, aggregate-version checks, database-backed 
 - **Historical sources:** BTS Reporting Carrier On-Time Performance (US domestic reporting-carrier data) and OurAirports reference data.
 - **Operational source:** synthetic PostgreSQL data and outbox CDC.
 - **Analytical platform:** Microsoft Fabric Lakehouse / OneLake.
-- **Processing:** Fabric notebooks with PySpark and SQL; Bronze, Silver and Gold layers.
+- **Processing:** Fabric ingestion/PySpark for Bronze and Silver preparation; dbt for tested, documented SQL staging and Gold models after adapter validation.
 - **Consumption:** Power BI semantic model and airline operations dashboard.
-- **Engineering:** automated tests, CI/CD, data quality, reconciliation, security, observability and cost/performance controls.
+- **Engineering:** automated tests, CI/CD, dbt lineage/docs, data quality, reconciliation, security, observability and cost/performance controls.
 
 The CDC-to-Fabric transport path will be selected only after a small compatibility spike. Local Redpanda is a development broker, not a promise of direct managed-service equivalence.
 
@@ -37,6 +37,7 @@ The CDC-to-Fabric transport path will be selected only after a small compatibili
 ## Delivery plans
 
 - [Fabric MVP plan](docs/FABRIC_MVP_PLAN.md): batch-first OneLake Bronze/Silver/Gold and Power BI delivery.
+- [dbt implementation plan](https://github.com/mohamedkanfoudi/airline-platform-control/blob/main/DBT_IMPLEMENTATION_PLAN.md): adapter decision gate, modelling standards, tests, lineage and CI/CD.
 - [Source validation plan](docs/SOURCE_VALIDATION_PLAN.md): staged BTS and OurAirports inputs, profiling and ingestion contracts.
 
 ## Local development
