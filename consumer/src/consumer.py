@@ -240,6 +240,15 @@ def main():
                 continue
 
             result = apply_event(conn, event)
+
+            # Controlled failure injection: crash after DB commit but before Kafka offset commit.
+            fail_event_id = os.getenv("FAIL_AFTER_DB_COMMIT_EVENT_ID")
+            if result == "APPLIED" and fail_event_id == event["event_id"]:
+                log.error(
+                    "FAILPOINT: database committed event %s; exiting before Kafka offset commit",
+                    event["event_id"],
+                )
+                os._exit(86)
             log.info(
                 "%s event=%s type=%s aggregate=%s version=%s",
                 result,
@@ -264,3 +273,4 @@ if __name__ == "__main__":
     except Exception:
         log.exception("Consumer failed; message offset was not committed")
         sys.exit(1)
+
