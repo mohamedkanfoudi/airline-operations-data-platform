@@ -34,6 +34,11 @@ The CDC-to-Fabric transport path will be selected only after a small compatibili
 - `docs/`: local setup, source validation, failure scenarios and operational runbooks.
 - `docker-compose.yml`: local PostgreSQL, Redpanda, Debezium Connect and consumer stack.
 
+## Delivery plans
+
+- [Fabric MVP plan](docs/FABRIC_MVP_PLAN.md): batch-first OneLake Bronze/Silver/Gold and Power BI delivery.
+- [Source validation plan](docs/SOURCE_VALIDATION_PLAN.md): staged BTS and OurAirports inputs, profiling and ingestion contracts.
+
 ## Local development
 
 See [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md). The local stack is a development environment, not production hardening.
