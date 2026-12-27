@@ -44,7 +44,11 @@ OurAirports:
 - validate coordinates, key uniqueness and foreign-key coverage;
 - keep unknown/unmatched airport references observable.
 
-### Gold — analytical product
+### Gold — dbt analytical models
+Use dbt for SQL-based analytical modelling after the adapter/runtime compatibility gate in the control repository DBT_IMPLEMENTATION_PLAN.md. Fabric PySpark remains responsible for distributed preparation and source-specific processing; avoid implementing the same business logic twice.
+
+The dbt layer should include source declarations, staging/intermediate models, documented facts/dimensions, generic tests, business-rule tests and generated lineage/documentation. The exact adapter and writable Fabric target are not assumed; prove authentication, model creation, incremental behavior, tests and cost in the active tenant before selecting one. Do not assume the Lakehouse SQL analytics endpoint is writable.
+
 Start with a documented grain: one row per BTS reported flight record, subject to source-key profiling.
 
 Build:
@@ -76,12 +80,13 @@ Publish a semantic model over Gold:
 1. Source profile records exact headers, row counts, checksums, date coverage, nulls, duplicates and key candidates.
 2. Bronze preserves source inputs and ingestion metadata.
 3. Silver has explicit schemas, validation rules and quarantine outputs.
-4. Gold has documented grain, keys, relationships and metric definitions.
+4. dbt Gold has documented grain, keys, relationships, descriptions, lineage and metric definitions; critical tests pass and seeded defects fail.
 5. Rerunning the same source file does not create duplicate logical records.
 6. Reconciliation compares source, Bronze, Silver, quarantine and Gold counts.
-7. Power BI measures reconcile to SQL checks on the Gold tables.
-8. No raw data or credentials are committed to Git.
-9. Capacity/resource cost is estimated before any paid cloud resource is started.
+7. Power BI measures reconcile to independent SQL checks on the Gold tables.
+8. dbt project compiles from a clean checkout and produces test/manifest artifacts in CI.
+9. No raw data or credentials are committed to Git.
+10. Capacity/resource cost is estimated before any paid cloud resource is started.
 
 ## Delivery sequence
 
@@ -90,9 +95,11 @@ Publish a semantic model over Gold:
 3. Create the Fabric workspace/Lakehouse only after checking tenant availability and cost.
 4. Land Bronze files.
 5. Build Silver transformations and quarantine.
-6. Build Gold fact/dimensions and reconciliation.
-7. Publish semantic model and dashboard.
-8. Add CDC-to-Fabric only after a separate compatibility test.
+6. Run the dbt adapter/runtime compatibility spike and record the selected target.
+7. Build dbt Gold fact/dimensions, tests and reconciliation.
+8. Publish semantic model and dashboard.
+9. Add dbt CI and environment-aware deployment.
+10. Add CDC-to-Fabric only after a separate compatibility test.
 
 ## Explicit non-goals for the first slice
 
