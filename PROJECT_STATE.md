@@ -1,7 +1,7 @@
 # Project State
 
 **As of:** 2026-12-27  
-**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric analytical MVP not started  
+**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric Bronze/Silver batch MVP completed; Gold/dbt/Power BI remain  
 **Control repository:** https://github.com/mohamedkanfoudi/airline-platform-control
 
 ## Implemented
@@ -56,3 +56,35 @@ The first Fabric slice is:
 - No cloud capacity or Azure resources provisioned without an explicit cost estimate and approval.
 - Keep synthetic operational events clearly distinguished from BTS historical facts.
 - Do not claim global exactly-once processing.
+
+
+## Fabric batch MVP progress — 2026-12-27
+
+The first batch-based analytical slice is now running in Microsoft Fabric.
+
+### Completed
+- Fabric Lakehouse `airline_lakehouse` created in the 60-day trial workspace.
+- Six Bronze Delta datasets loaded from BTS January 2026 and OurAirports CSVs.
+- Bronze counts: BTS 544,003; airports 86,602; airport_frequencies 30,427; countries 249; regions 3,989; runways 49,959.
+- Silver PySpark notebook implemented with source date parsing, standardized columns, quality flags, candidate-key analysis and airport-reference validation.
+- Selected candidate key for the tested BTS slice: `flight_date, carrier, flight_number, origin, destination`; 544,003 complete and distinct keys.
+- No exact duplicate source rows or repeated selected-key groups were found in the tested slice.
+- Airport reference exceptions were isolated to PBI (3,108 origin and 3,109 destination occurrences) and retained/flagged.
+- Six Silver Delta datasets were written and read back successfully (715,229 rows total).
+- Silver catalog registration was subsequently completed by the user.
+
+### Fabric notebook/source status
+- `nb_01_bronze_ingestion` exists in the Fabric workspace.
+- `nb_02_silver_quality` exists in the Fabric workspace; the consolidated 34-cell notebook export is available from the project conversation.
+- Export both notebook source files into `fabric/notebooks/` in this repository. Do not commit notebook outputs containing sensitive values, raw source data, credentials or environment-specific secrets.
+
+### Next analytical milestones
+1. Define Gold fact/dimension grains, keys and measures.
+2. Validate a supported dbt adapter and writable Fabric execution target before selecting it.
+3. Build tested/documented Gold models and reconciliation.
+4. Publish the Power BI semantic model and report.
+5. Add CI/CD and environment promotion after source artifacts are in Git.
+
+### Data and workspace boundaries
+- Lakehouse data, Delta tables and raw CSV files remain in OneLake/local data storage, not Git.
+- The current workspace is `My workspace`; it cannot be connected to Git integration. Use repository-managed notebook source files now. Move to a standard Fabric workspace before enabling native Fabric Git integration.
