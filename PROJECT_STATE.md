@@ -103,3 +103,12 @@ The first batch-based analytical slice is now running in Microsoft Fabric.
 - Next action is a small dbt/Fabric compatibility spike, preferably using the managed `dbt-fabricspark` Lakehouse adapter against the existing `airline_lakehouse`. Confirm the option is available in the user's workspace, then test one source read, one Delta model write, one source test and one model test.
 - Do not create a Warehouse or start F2 capacity unless the spike proves it is required and a cost estimate is accepted.
 - Existing Bronze/Silver source notebook outputs and workspace IDs need cleanup/parameterization before a polished reusable release.
+
+
+## Real-time source and Eventhouse scope decision — 2026-12-28
+- The historical Gold product remains based on BTS January 2026 plus OurAirports; no third-party API is required to begin Gold.
+- The 14-day API recollection may refer to OAG Flight Info API's evaluation trial (14 days, 100 hits). Its evaluation licence restricts copying substantial data into a secondary database and derivative use, so it is not approved as a Bronze source. Confirm identity and licence before considering any other API.
+- Keep PostgreSQL/Debezium/Redpanda/Python as the operational streaming source. Synthetic events must remain explicitly labelled and separate from BTS historical facts.
+- Decision: plan Fabric Eventstream → Eventhouse/KQL as a later real-time analytics extension for CDC status events, event-time analysis and operational dashboards. Do not create duplicate BTS Gold facts in Eventhouse.
+- Eventhouse work is gated on Gold completion, a supported secure CDC-to-Fabric bridge proof, replay/order/schema validation and a capacity-cost check. No F2 start or paid resource without explicit estimate and approval.
+- Immediate next milestone remains dbt/Fabric compatibility spike, then dbt staging and Gold models using fabric/docs/gold-model-design.md.
