@@ -1,6 +1,6 @@
 # Project State
 
-**As of:** 2026-12-27  
+**As of:** 2026-12-28  
 **Status:** Local CDC/event consumer foundation implemented and exercised; Fabric Bronze/Silver batch MVP completed; Gold/dbt/Power BI remain  
 **Control repository:** https://github.com/mohamedkanfoudi/airline-platform-control
 
@@ -74,17 +74,32 @@ The first batch-based analytical slice is now running in Microsoft Fabric.
 - Silver catalog registration was subsequently completed by the user.
 
 ### Fabric notebook/source status
-- `nb_01_bronze_ingestion` exists in the Fabric workspace.
-- `nb_02_silver_quality` exists in the Fabric workspace; the consolidated 34-cell notebook export is available from the project conversation.
-- Export both notebook source files into `fabric/notebooks/` in this repository. Do not commit notebook outputs containing sensitive values, raw source data, credentials or environment-specific secrets.
+- `fabric/notebooks/nb_01_bronze_ingestion.ipynb` and `fabric/notebooks/nb_02_silver_quality.ipynb` are committed to the implementation repository (commit `8534b0797503171c9cb0ed8a1f6fb5e59eec2d46`).
+- The committed exports contain execution outputs and workspace-specific Lakehouse identifiers. An initial scan found no obvious credentials or local machine paths; output cleanup and parameterization remain source-quality follow-ups.
+
+### Gold design checkpoint — 2026-12-28
+- Added `fabric/docs/gold-model-design.md` (commit `692ecee20cb32992e6731aba6a600669263f00ee`).
+- Proposed fact grain: one BTS-reported flight operation/leg per row.
+- Proposed dimensions: date, carrier and role-playing airport; cancellation code remains a raw attribute until its mapping is verified.
+- KPI definitions explicitly separate cancellations, diversions, eligible arrivals and on-time arrivals.
+- The five-column business key is validated only for January 2026 and must be re-tested across multiple months.
+- Preferred compatibility experiment: Fabric-managed dbt Lakehouse adapter against the existing Lakehouse; not yet run or approved as final architecture.
 
 ### Next analytical milestones
-1. Define Gold fact/dimension grains, keys and measures.
-2. Validate a supported dbt adapter and writable Fabric execution target before selecting it.
-3. Build tested/documented Gold models and reconciliation.
-4. Publish the Power BI semantic model and report.
-5. Add CI/CD and environment promotion after source artifacts are in Git.
+1. Run the dbt/Fabric compatibility spike in the actual workspace; prove read, Delta materialization, tests, auth and capacity cost.
+2. Implement dbt staging/Gold fact and dimensions only after the spike passes.
+3. Reconcile fact/mart totals and publish the Power BI semantic model/report.
+4. Add CI/CD and environment promotion after the source project and target are stable.
 
 ### Data and workspace boundaries
 - Lakehouse data, Delta tables and raw CSV files remain in OneLake/local data storage, not Git.
 - The current workspace is `My workspace`; it cannot be connected to Git integration. Use repository-managed notebook source files now. Move to a standard Fabric workspace before enabling native Fabric Git integration.
+
+
+## Resume checkpoint — 2026-12-28
+
+- Implementation repository has committed Bronze and Silver notebook source files; do not repeat notebook export unless the user has made further local changes.
+- Gold dimensional design is documented in `fabric/docs/gold-model-design.md`.
+- Next action is a small dbt/Fabric compatibility spike, preferably using the managed `dbt-fabricspark` Lakehouse adapter against the existing `airline_lakehouse`. Confirm the option is available in the user's workspace, then test one source read, one Delta model write, one source test and one model test.
+- Do not create a Warehouse or start F2 capacity unless the spike proves it is required and a cost estimate is accepted.
+- Existing Bronze/Silver source notebook outputs and workspace IDs need cleanup/parameterization before a polished reusable release.
