@@ -44,8 +44,8 @@
 - Deterministic event-store projection rebuild.
 - Committed Debezium connector config and registration script.
 - Automated database/Kafka integration tests and GitHub Actions CI.
-- Six planned dbt singular tests for mart grain, KPI consistency and fact-to-mart reconciliation; not yet created or executed.
-- dbt project SQL source is still in the Fabric-managed dbt job and is not yet committed to GitHub.
+- Six dbt singular SQL tests have been committed under `tests/`; they have not yet been executed in Fabric. The committed dbt SQL project is a GitHub baseline reconstructed from the validated model design and must be compared with the working Fabric job before treating it as production-validated.
+- A root-level dbt project is committed to GitHub: existing `dbt_project.yml`, `models/sources.yml`, staging, dimensions, fact, marts, `models/schema.yml` and six singular tests under `tests/`. Execution against the Fabric Lakehouse is pending.
 - Power BI semantic model and dashboard.
 - CDC-to-Fabric integration.
 - Advanced streaming, governance, multi-tenancy, SLOs, performance and DR.
@@ -79,8 +79,8 @@ The project targets Microsoft Fabric as its primary analytical platform:
 - Fabric Lakehouse Bronze/Silver and dbt Gold fact/dimensions/reporting marts are implemented and validated for BTS January 2026.
 - Both reporting marts are truly monthly-grain; airline and airport totals reconcile to the 544,003-row fact.
 - Duplicate-grain checks returned no rows.
-- Six dbt singular tests are the next dbt task; they have been designed but not yet added/run.
-- Next source-control task: connect the existing Fabric dbt job to this GitHub repository or export the complete dbt project. Use repository-root `dbt_project.yml`, `models/` and `tests/` because GitHub dbt project mode currently requires the project file at the repository root.
+- The six singular dbt tests and model SQL files are now committed under root-level `models/` and `tests/`; next validate the GitHub project in Fabric and run the tests.
+- Next dbt task: connect the existing Fabric dbt job to this GitHub repository using the repository-root `dbt_project.yml`, then validate the committed SQL against the working Fabric models and execute all six tests.
 - Current Fabric workspace is `My workspace`; it cannot use Fabric workspace Git integration. The dbt job's GitHub project connection is a separate feature.
 - Next product milestone after tests: Power BI semantic model and report.
 - No F2 capacity, Warehouse or other paid resource is approved.
