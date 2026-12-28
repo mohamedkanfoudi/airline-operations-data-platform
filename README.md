@@ -2,7 +2,7 @@
 
 An enterprise-style airline data engineering portfolio focused on operational CDC, reliable event processing, historical airline data, Microsoft Fabric analytics and production-minded engineering.
 
-**Current status (27 December 2026):** local PostgreSQL → Debezium → Redpanda → Python consumer flow implemented and exercised. The first Microsoft Fabric batch slice is also complete through Bronze and Silver; Gold/dbt/Power BI remain.
+**Current status (28 December 2026):** local PostgreSQL → Debezium → Redpanda → Python consumer foundation implemented and exercised. Fabric batch analytics is complete through Bronze, Silver and dbt Gold reporting marts for BTS January 2026. dbt tests and Power BI remain.
 
 Project control, roadmap and decisions: https://github.com/mohamedkanfoudi/airline-platform-control
 
@@ -16,16 +16,28 @@ Project control, roadmap and decisions: https://github.com/mohamedkanfoudi/airli
 
 The consumer includes event decoding, aggregate-version checks, database-backed idempotency, retry tracking, dead-letter handling and controlled replay. The current delivery guarantee is at-least-once transport with idempotent database effects; this is not a claim of global exactly-once processing.
 
-## Target analytical architecture
+## Analytical architecture
 
 - **Historical sources:** BTS Reporting Carrier On-Time Performance (US domestic reporting-carrier data) and OurAirports reference data.
 - **Operational source:** synthetic PostgreSQL data and outbox CDC.
 - **Analytical platform:** Microsoft Fabric Lakehouse / OneLake.
-- **Processing:** Fabric ingestion/PySpark for Bronze and Silver preparation; dbt for tested, documented SQL staging and Gold models after adapter validation.
-- **Consumption:** Power BI semantic model and airline operations dashboard.
-- **Engineering:** automated tests, CI/CD, dbt lineage/docs, data quality, reconciliation, security, observability and cost/performance controls.
+- **Bronze/Silver:** Fabric PySpark ingestion, standardization and quality preparation.
+- **Gold:** Fabric-managed dbt job with staging views, dimensions, flight fact and airline/airport monthly reporting marts.
+- **Consumption:** Power BI semantic model and airline operations dashboard (next milestone).
+- **Engineering:** dbt tests/docs/lineage, automated tests, CI/CD, data quality, reconciliation, security, observability and cost/performance controls.
 
 The CDC-to-Fabric transport path will be selected only after a small compatibility spike. Local Redpanda is a development broker, not a promise of direct managed-service equivalence.
+
+## Current analytical validation
+
+- BTS Silver: 544,003 records for January 2026.
+- Airport reference Silver: 86,602 airports.
+- Flight fact: 544,003 rows with 544,003 distinct flight keys.
+- Airline monthly mart: 13 carrier-month rows and 544,003 scheduled operations; 517,222 eligible arrivals; 409,747 on-time arrivals; 107,475 delayed arrivals.
+- Airport monthly mart: 342 destination airport-month groups and 341 origin airport-month groups; each activity type reconciles to 544,003 operations.
+- Both reporting marts have passed manual monthly-grain duplicate checks (zero duplicate groups).
+
+These are validations for the January 2026 source slice only. The flight business key must be revalidated across multiple months before multi-month use.
 
 ## Repository structure
 
@@ -33,7 +45,9 @@ The CDC-to-Fabric transport path will be selected only after a small compatibili
 - `fabric/`: Fabric notebook source exports, Lakehouse documentation and analytical implementation assets.
 - `consumer/`: CDC event consumer, dead-letter replay and tests.
 - `docs/`: local setup, source validation, failure scenarios and operational runbooks.
-- `docker-compose.yml`: local PostgreSQL, Redpanda, Debezium Connect and consumer stack.
+- Planned dbt source files: repository-root `dbt_project.yml`, `models/`, `tests/` and optional `macros/`, `seeds/`, `snapshots/`.
+
+**dbt source-control note:** dbt models currently run in the Fabric-managed dbt job and have not yet been committed as a dbt project in this repository. Fabric's GitHub-connected dbt job can pull a project from a selected GitHub branch, but currently requires `dbt_project.yml` at the repository root and a classic GitHub PAT. Therefore, the intended layout is root-level `models/` and `tests/` alongside the existing project folders—not a nested `fabric/dbt/` project. Do not commit the PAT or any workspace credentials.
 
 ## Delivery plans
 
@@ -48,12 +62,16 @@ See [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md). The local stack is a
 ## Data and security
 
 - Keep source data outside Git; use small synthetic fixtures for tests.
-- Do not commit `.env`, credentials, tokens or private data.
+- Do not commit .env files, credentials, GitHub PATs, tokens or private data.
 - BTS historical records represent US domestic reporting-carrier performance, not global flight tracking.
 - OurAirports is reference data and requires quality checks.
 - NOAA weather enrichment is optional and deferred until the core Fabric MVP is working.
 - Cloud capacity/resources require a cost estimate and explicit approval.
 
-## Project status
+## Next milestones
 
-The operational event foundation is partially complete. The first Fabric batch vertical slice has completed Bronze and Silver for BTS January 2026 and OurAirports (715,229 Silver rows verified). The next analytical milestone is the Gold dimensional model, preceded by explicit grain/key/metric definitions and a dbt compatibility spike. The operational transactional command path and projection rebuild remain open.
+1. Connect the Fabric dbt job to the GitHub project source or export the complete dbt project to this repository.
+2. Add and execute dbt singular tests for monthly grain, KPI consistency and reconciliation.
+3. Publish the Power BI semantic model and dashboard.
+4. Validate the CDC-to-Fabric bridge and its cost before adding operational events to Fabric.
+5. Continue local command-path, projection-rebuild, integration-test and CI/CD hardening.
