@@ -1,0 +1,140 @@
+version: 2
+models:
+  - name: silver_bts_ontime
+    description: Model silver_bts_ontime
+    columns:
+      - name: fl_date
+        description: Column fl_date in silver_bts_ontime
+      - name: carrier
+        description: Column carrier in silver_bts_ontime
+      - name: op_carrier_airline_id
+        description: Column op_carrier_airline_id in silver_bts_ontime
+      - name: tail_number
+        description: Column tail_number in silver_bts_ontime
+      - name: flight_number
+        description: Column flight_number in silver_bts_ontime
+      - name: origin_airport_id
+        description: Column origin_airport_id in silver_bts_ontime
+      - name: origin
+        description: Column origin in silver_bts_ontime
+      - name: dest_airport_id
+        description: Column dest_airport_id in silver_bts_ontime
+      - name: destination
+        description: Column destination in silver_bts_ontime
+      - name: taxi_out
+        description: Column taxi_out in silver_bts_ontime
+      - name: taxi_in
+        description: Column taxi_in in silver_bts_ontime
+      - name: crs_arr_time
+        description: Column crs_arr_time in silver_bts_ontime
+      - name: arr_time
+        description: Column arr_time in silver_bts_ontime
+      - name: arr_delay
+        description: Column arr_delay in silver_bts_ontime
+      - name: arr_delay_new
+        description: Column arr_delay_new in silver_bts_ontime
+      - name: cancelled
+        description: Column cancelled in silver_bts_ontime
+      - name: cancellation_code
+        description: Column cancellation_code in silver_bts_ontime
+      - name: diverted
+        description: Column diverted in silver_bts_ontime
+      - name: actual_elapsed_time
+        description: Column actual_elapsed_time in silver_bts_ontime
+      - name: air_time
+        description: Column air_time in silver_bts_ontime
+      - name: distance
+        description: Column distance in silver_bts_ontime
+      - name: carrier_delay
+        description: Column carrier_delay in silver_bts_ontime
+      - name: weather_delay
+        description: Column weather_delay in silver_bts_ontime
+      - name: nas_delay
+        description: Column nas_delay in silver_bts_ontime
+      - name: security_delay
+        description: Column security_delay in silver_bts_ontime
+      - name: late_aircraft_delay
+        description: Column late_aircraft_delay in silver_bts_ontime
+      - name: _ingestion_run_id
+        description: Column _ingestion_run_id in silver_bts_ontime
+      - name: _ingestion_timestamp
+        description: Column _ingestion_timestamp in silver_bts_ontime
+      - name: _source_file
+        description: Column _source_file in silver_bts_ontime
+      - name: _source_system
+        description: Column _source_system in silver_bts_ontime
+      - name: flight_date
+        description: Column flight_date in silver_bts_ontime
+      - name: dq_missing_flight_date
+        description: Column dq_missing_flight_date in silver_bts_ontime
+      - name: dq_missing_carrier
+        description: Column dq_missing_carrier in silver_bts_ontime
+      - name: dq_missing_origin
+        description: Column dq_missing_origin in silver_bts_ontime
+      - name: dq_missing_destination
+        description: Column dq_missing_destination in silver_bts_ontime
+      - name: dq_invalid_distance
+        description: Column dq_invalid_distance in silver_bts_ontime
+      - name: dq_invalid_cancelled
+        description: Column dq_invalid_cancelled in silver_bts_ontime
+      - name: dq_invalid_diverted
+        description: Column dq_invalid_diverted in silver_bts_ontime
+      - name: dq_status
+        description: Column dq_status in silver_bts_ontime
+      - name: silver_processed_at
+        description: Column silver_processed_at in silver_bts_ontime
+      - name: origin_exists
+        description: Column origin_exists in silver_bts_ontime
+      - name: destination_exists
+        description: Column destination_exists in silver_bts_ontime
+      - name: airport_reference_status
+        description: Column airport_reference_status in silver_bts_ontime
+  - name: silver_airports
+    description: Model silver_airports
+    columns:
+      - name: id
+        description: Column id in silver_airports
+      - name: ident
+        description: Column ident in silver_airports
+      - name: type
+        description: Column type in silver_airports
+      - name: name
+        description: Column name in silver_airports
+      - name: latitude_deg
+        description: Column latitude_deg in silver_airports
+      - name: longitude_deg
+        description: Column longitude_deg in silver_airports
+      - name: elevation_ft
+        description: Column elevation_ft in silver_airports
+      - name: continent
+        description: Column continent in silver_airports
+      - name: iso_country
+        description: Column iso_country in silver_airports
+      - name: iso_region
+        description: Column iso_region in silver_airports
+      - name: municipality
+        description: Column municipality in silver_airports
+      - name: scheduled_service
+        description: Column scheduled_service in silver_airports
+      - name: icao_code
+        description: Column icao_code in silver_airports
+      - name: iata_code
+        description: Column iata_code in silver_airports
+      - name: gps_code
+        description: Column gps_code in silver_airports
+      - name: local_code
+        description: Column local_code in silver_airports
+      - name: home_link
+        description: Column home_link in silver_airports
+      - name: wikipedia_link
+        description: Column wikipedia_link in silver_airports
+      - name: keywords
+        description: Column keywords in silver_airports
+      - name: _ingestion_run_id
+        description: Column _ingestion_run_id in silver_airports
+      - name: _ingestion_timestamp
+        description: Column _ingestion_timestamp in silver_airports
+      - name: _source_file
+        description: Column _source_file in silver_airports
+      - name: _source_system
+        description: Column _source_system in silver_airports
