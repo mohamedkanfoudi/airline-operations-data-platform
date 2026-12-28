@@ -4,7 +4,7 @@
 - Fabric-managed dbt job.
 - Lakehouse: `airline_lakehouse` in `My workspace`.
 - dbt reads Silver Lakehouse tables and successfully materializes Delta models.
-- Current dbt project files are in the Fabric-managed job and have not yet been committed to this repository.
+- A dbt project baseline is now committed at repository root: `dbt_project.yml`, `models/sources.yml`, staging, dimensions, fact, marts, `models/schema.yml` and six singular tests under `tests/`. The SQL was reconstructed from the validated design in the project conversation; compare it with the working Fabric dbt models before relying on it.
 
 ## Models implemented and validated
 
@@ -46,7 +46,7 @@ Both marts group at calendar year + month + business entity; airport mart additi
 ## Important scope limitations
 - All metrics above are validated for BTS January 2026 only.
 - The five-column flight business key has not yet been validated across multiple months.
-- Six singular dbt tests have been designed but have not yet been created or run:
+- Six singular dbt tests have been committed under `tests/` but have not yet been run in Fabric:
   1. Airline monthly grain uniqueness.
   2. Airport monthly grain uniqueness.
   3. Airline KPI consistency.
@@ -69,7 +69,7 @@ Intended layout in this existing implementation repository:
 Keep the PAT, raw CSVs, OneLake Delta data and workspace credentials out of Git. The existing `My workspace` cannot use Fabric workspace Git integration, but this is separate from connecting the dbt job itself to a GitHub project.
 
 ## Next steps
-1. Connect the existing dbt job to this GitHub repository, or export the complete dbt project and commit it.
-2. Add and run the six singular tests.
-3. Add dbt documentation and model descriptions.
+1. Connect the existing dbt job to this GitHub repository using the root-level `dbt_project.yml`.
+2. Compare the committed SQL with the working Fabric models, validate adapter compatibility and run `dbt parse` / `dbt build`.
+3. Investigate and fix any failures; do not assume the six tests pass until run results confirm it.
 4. Build the Power BI semantic model and report.
