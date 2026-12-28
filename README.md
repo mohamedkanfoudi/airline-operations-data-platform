@@ -45,9 +45,9 @@ These are validations for the January 2026 source slice only. The flight busines
 - `fabric/`: Fabric notebook source exports, Lakehouse documentation and analytical implementation assets.
 - `consumer/`: CDC event consumer, dead-letter replay and tests.
 - `docs/`: local setup, source validation, failure scenarios and operational runbooks.
-- Planned dbt source files: repository-root `dbt_project.yml`, `models/`, `tests/` and optional `macros/`, `seeds/`, `snapshots/`.
+- dbt source files: repository-root `dbt_project.yml`, `models/` (staging, dimensions, facts, marts) and six singular SQL tests under `tests/`.
 
-**dbt source-control note:** dbt models currently run in the Fabric-managed dbt job and have not yet been committed as a dbt project in this repository. Fabric's GitHub-connected dbt job can pull a project from a selected GitHub branch, but currently requires `dbt_project.yml` at the repository root and a classic GitHub PAT. Therefore, the intended layout is root-level `models/` and `tests/` alongside the existing project folders—not a nested `fabric/dbt/` project. Do not commit the PAT or any workspace credentials.
+**dbt source-control note:** a root-level dbt project baseline is now committed alongside the existing project folders—not nested under `fabric/dbt/`. It includes staging, dimension, fact and mart SQL plus six singular tests. These files were reconstructed from the validated design discussed in the project; compare them with the live Fabric job and run them before treating the GitHub copy as validated. Fabric's GitHub-connected dbt job requires `dbt_project.yml` at the repository root. Never commit the PAT or workspace credentials.
 
 ## Delivery plans
 
@@ -70,8 +70,8 @@ See [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md). The local stack is a
 
 ## Next milestones
 
-1. Connect the Fabric dbt job to the GitHub project source or export the complete dbt project to this repository.
-2. Add and execute dbt singular tests for monthly grain, KPI consistency and reconciliation.
+1. Connect the Fabric dbt job to the root-level GitHub dbt project.
+2. Validate the committed SQL against the live Fabric project and execute the six singular tests for monthly grain, KPI consistency and reconciliation.
 3. Publish the Power BI semantic model and dashboard.
 4. Validate the CDC-to-Fabric bridge and its cost before adding operational events to Fabric.
 5. Continue local command-path, projection-rebuild, integration-test and CI/CD hardening.
