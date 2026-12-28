@@ -1,16 +1,23 @@
-# Fabric notebook exports
+# Fabric notebook source
 
-Export Fabric notebook definitions and place them in this directory:
+The Fabric notebook definitions are committed in this directory:
 
 - `nb_01_bronze_ingestion.ipynb`
 - `nb_02_silver_quality.ipynb`
 
-Before committing:
-1. Export/download the notebook definition from Fabric.
-2. Remove or clear cell outputs if they contain credentials, personal data, sensitive paths or unnecessary large results.
-3. Confirm all secrets are read from secure configuration, never hardcoded.
-4. Check that the notebook uses parameterized workspace/lakehouse configuration where practical.
-5. Keep raw source CSVs and Delta data out of this directory.
-6. Commit notebook source together with relevant documentation changes.
+They are the source-controlled starting point for the Bronze and Silver batch slice. The live Fabric workspace remains the execution environment; OneLake Delta data is not stored in Git.
 
-The Silver notebook export is available as a 34-cell consolidated notebook from the project conversation. The Fabric notebook currently runs in `My workspace`; native Fabric Git integration is unavailable for that workspace.
+## Before promoting/reusing these notebooks
+
+1. Review and clear execution outputs that are not needed for reproducibility.
+2. Remove unnecessary persisted widget state and large result samples.
+3. Parameterize workspace and Lakehouse identifiers rather than treating the current `My workspace` IDs as portable configuration.
+4. Confirm all credentials are obtained from supported secure connections or secret configuration.
+5. Re-run both notebooks in the target workspace and capture row-count/read-back evidence.
+6. Commit any notebook changes from the local source files and keep the Fabric workspace in sync.
+
+The current exports include execution outputs and workspace-specific Lakehouse metadata. An initial automated scan found no obvious credentials or local machine paths, but this is not a substitute for a manual review before publishing a polished release.
+
+## Data boundary
+
+Do not commit raw BTS/OurAirports CSV files, OneLake Delta table contents, local `.env` files, tokens, connection strings or sensitive operational data.
