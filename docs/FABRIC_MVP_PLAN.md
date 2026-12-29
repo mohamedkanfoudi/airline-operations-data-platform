@@ -1,7 +1,7 @@
 # Fabric MVP — Batch-First Analytical Vertical Slice
 
 **Target:** Microsoft Fabric Lakehouse on OneLake.  
-**Status:** Bronze and Silver initial batch slice implemented in the user's 60-day Fabric trial workspace; Gold/dbt/Power BI remain. This status records user-reported execution, not a reproducible deployment from a clean checkout.  
+**Status:** Initial Bronze/Silver and dbt Gold slice implemented and user-validated for BTS January 2026 plus OurAirports. CDC-to-Fabric is now the active next milestone; additional BTS months and Power BI are postponed until CDC is flowing.  
 **Control plan:** see the control repository ROADMAP.md and COMMIT_PLAN.md.
 
 ## Objective
@@ -88,18 +88,18 @@ Publish a semantic model over Gold:
 9. No raw data or credentials are committed to Git.
 10. Capacity/resource cost is estimated before any paid cloud resource is started.
 
-## Delivery sequence
+## Delivery sequence — current priority
 
-1. Profile local BTS and OurAirports files.
-2. Record accepted schemas and key strategy.
-3. [COMPLETED] Create the `airline_lakehouse` in the existing 60-day Fabric trial workspace; no additional capacity was created.
-4. [COMPLETED for the initial six-dataset slice] Land Bronze files.
-5. [COMPLETED for the initial six-dataset slice] Build Silver transformations, DQ flags and airport-reference exception handling. Full quarantine/restartability requirements remain open.
-6. Run the dbt adapter/runtime compatibility spike and record the selected target.
-7. Build dbt Gold fact/dimensions, tests and reconciliation.
-8. Publish semantic model and dashboard.
-9. Add dbt CI and environment-aware deployment.
-10. Add CDC-to-Fabric only after a separate compatibility test.
+1. [COMPLETED for January 2026 slice] Create the `airline_lakehouse`, land the six initial datasets to Bronze and build six Silver Delta datasets.
+2. [COMPLETED for January 2026 slice] Run the root-level dbt project in Fabric; staging, dimensions, flight fact, two monthly marts and all six singular tests passed (user-confirmed).
+3. **NEXT: CDC-to-Fabric compatibility spike (C061).** Select a supported tenant ingress path; prove authentication, reachability, schema, ordering, checkpoint/replay and cost. Do not assume direct Redpanda connectivity.
+4. Implement the selected bridge and append-only raw CDC landing in OneLake; preserve the source event envelope and metadata.
+5. Build idempotent canonical event processing and reconcile against PostgreSQL.
+6. **After CDC is flowing:** implement BTS monthly manifest and immutable landing (C026), then restartable/idempotent loader (C027). Add months as inserts/partitions and validate the five-column flight key across months before modifying dbt incremental behavior.
+7. Resume Power BI after CDC and historical expansion are stable.
+8. Add dbt CI, broader hardening, rollback/failure-injection tests and environment promotion later.
+
+No paid capacity or cloud resource may be started without an explicit cost estimate and user approval.
 
 ## Explicit non-goals for the first slice
 
@@ -126,3 +126,6 @@ Publish a semantic model over Gold:
 BTS date parsing was corrected for the actual source format. The candidate key `flight_date + carrier + flight_number + origin + destination` was complete and unique for all 544,003 records in this slice. No exact source-row duplicates or repeated selected-key groups were found. The only unmatched airport code observed was PBI (3,108 origin and 3,109 destination occurrences); those records were retained and flagged. All six Silver Delta paths passed read-back row-count verification. The user subsequently confirmed catalog registration was completed.
 
 The Fabric notebooks currently reside in `My workspace`. That workspace cannot be connected to a Git provider. Export notebook definitions into this repository under `fabric/notebooks/`. Lakehouse Delta tables and raw source files are not Git artifacts and must remain in OneLake/local data storage.
+
+
+See [CDC-to-Fabric integration plan](../fabric/docs/CDC_TO_FABRIC_PLAN.md) in the implementation repository for the active bridge design and resume checklist.
