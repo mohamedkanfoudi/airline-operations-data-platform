@@ -86,10 +86,11 @@ Power BI semantic model/report work is intentionally postponed. Preserve the exi
 ## Next active milestone
 Resume the local operational engineering proof in the control/implementation workstream:
 1. Implement a deterministic flight command path that updates the flight, appends `flight_events` and inserts `outbox_events` in one PostgreSQL transaction.
-2. Add automated rollback/atomicity tests, including failure between writes.
-3. Implement and test deterministic CQRS projection rebuild from `flight_events`.
-4. Automate Debezium connector configuration/registration and add a focused CDC delivery, duplicate-delivery and restart integration test.
-5. After these local paths are reproducible, evaluate a secure, supported and costed CDC-to-Fabric ingestion bridge. Resume Power BI later; continue dbt docs/lineage, CI quality gates and multi-month validation as subsequent hardening.
+2. Implement deterministic CQRS projection rebuild from `flight_events`.
+3. Automate Debezium connector configuration/registration and add a focused CDC delivery, duplicate-delivery and restart integration test.
+4. After these local paths are reproducible, evaluate a secure, supported and costed CDC-to-Fabric ingestion bridge. Resume Power BI later; continue dbt docs/lineage, CI quality gates and multi-month validation as subsequent hardening.
+
+**Deferred:** automated rollback/atomicity tests, including injected failures between the transactional writes. The command path must still use one PostgreSQL transaction; deferring its dedicated failure-injection tests does not mean accepting partial writes. Revisit these tests during a later reliability-hardening pass.
 
 ## Cost guardrail
 No F2 capacity, Warehouse or other paid resource is approved by this checkpoint.
