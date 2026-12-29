@@ -25,11 +25,9 @@ fabric/
     └── gold-model-design.md
 ```
 
-## Next analytical milestone
+## Next milestone
 
-Read [Gold dimensional model design](docs/gold-model-design.md) before implementation. It defines the flight-level fact grain, dimensions, KPI rules, quality gates and the mandatory dbt/Fabric compatibility spike.
-
-The preferred first experiment is the Fabric-managed dbt Lakehouse adapter (`dbt-fabricspark`) against the existing Lakehouse. This is a proposal, not a validated project decision: prove read, Delta materialization, tests, authentication and cost in the actual workspace before implementing Gold. Evaluate a Fabric Warehouse target only if the Lakehouse spike fails or a relational serving requirement justifies it.
+The January 2026 batch slice and dbt Gold baseline are implemented and user-validated, including all six singular dbt tests. The next active milestone is CDC-to-Fabric integration, starting with a tenant-specific compatibility spike. Read [CDC-to-Fabric integration plan](docs/CDC_TO_FABRIC_PLAN.md) before selecting a transport. Do not assume direct Redpanda-to-Fabric connectivity. After CDC is flowing, expand BTS months and revalidate the flight key across months. Power BI remains postponed.
 
 ## Git and data boundary
 
