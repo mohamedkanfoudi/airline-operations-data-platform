@@ -68,11 +68,23 @@ The user confirmed all six singular tests completed successfully in Fabric:
 
 Fabric's GitHub-connected dbt project requires `dbt_project.yml` at the repository root. Keep PATs, raw CSVs, OneLake data and workspace credentials out of Git.
 
+## Power BI consumption decision — 2026-12-29
+
+The first Power BI semantic model/report is intentionally based on the flight-level dimensional star schema only:
+- `fact_flight_performance`
+- `dim_date`
+- `dim_carrier`
+- `dim_airport`
+
+**Do not include `mart_airline_monthly_performance` or `mart_airport_monthly_performance` in the current semantic model/report.** Both marts remain implemented and tested Gold outputs; they are retained for possible future use, not deleted or deprecated. This is a deliberate reporting-scope decision so the current report calculates its KPIs from the flight-level fact and uses dimensions for filtering and grouping.
+
+Use measures based on existing fact columns: operations, eligible arrivals, on-time arrivals, delayed arrivals, cancellation/diversion counts and rates, average arrival delay, taxi/air time and delay-cause minutes. Use `dim_date`, `dim_carrier` and `dim_airport` for report slicing and grouping, respecting origin/destination role semantics. The validated dataset currently covers BTS January 2026 only.
+
 ## Next milestone
-1. Build the Power BI semantic model over `fact_flight_performance`, `dim_date`, `dim_carrier`, `dim_airport` and the monthly marts.
-2. Define and validate core measures (operations, eligible arrivals, on-time arrivals, delayed arrivals, on-time rate, cancellations and diversions).
-3. Build a concise airline and airport performance report.
-4. Later, add dbt docs/lineage and CI quality gates, then validate the CDC-to-Fabric path separately.
+1. Finish validating and polishing the existing Power BI report using the fact and dimensions only; do not add more visuals unless a real analytical gap is identified.
+2. Validate KPI results against the January 2026 source/fact reconciliation baseline and check dimension relationships/filter directions, airport role-playing behavior, and blank/Unknown members.
+3. Document the semantic model, measure definitions and report decisions in GitHub.
+4. After the report is validated, resume the next engineering work: complete the remaining local transactional command/projection-rebuild proof, then evaluate a secure, supported and costed CDC-to-Fabric bridge. Continue dbt docs/lineage, CI quality gates and multi-month validation as subsequent hardening.
 
 ## Cost guardrail
 No F2 capacity, Warehouse or other paid resource is approved by this checkpoint.
