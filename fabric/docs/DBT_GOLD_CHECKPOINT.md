@@ -1,19 +1,21 @@
-# Fabric dbt Gold checkpoint — 2026-12-28
+# Fabric dbt Gold checkpoint — 2026-12-29
 
-## Runtime and target
-- Fabric-managed dbt job.
+## Runtime and source control
+- Fabric-managed dbt job connected to the GitHub implementation repository.
+- GitHub branch: `main`; project root contains `dbt_project.yml`.
 - Lakehouse: `airline_lakehouse` in `My workspace`.
-- dbt reads Silver Lakehouse tables and successfully materializes Delta models.
-- A dbt project baseline is now committed at repository root: `dbt_project.yml`, `models/sources.yml`, staging, dimensions, fact, marts, `models/schema.yml` and six singular tests under `tests/`. The SQL was reconstructed from the validated design in the project conversation; compare it with the working Fabric dbt models before relying on it.
+- The job reads the Silver Lakehouse sources and materializes the dbt models.
+- User confirmed that the full dbt run completed successfully: all committed models and all six singular tests passed.
+- GitHub is the source of truth for dbt SQL/YAML/tests. Edit in VS Code or GitHub, commit and push, then execute the connected project in Fabric. The Fabric dbt UI is the execution/configuration surface, not the general-purpose source editor.
 
-## Models implemented and validated
+## Models successfully executed
 
 ### Staging views
 - `stg_bts_ontime`
 - `stg_airports`
 
 ### Dimensions
-| Model | Validated rows | Notes |
+| Model | Rows | Notes |
 |---|---:|---|
 | `dim_date` | 31 | January 2026 calendar |
 | `dim_carrier` | 14 | Includes Unknown |
@@ -41,35 +43,36 @@ Airport monthly:
 - ORIGIN: 341 airport-month groups, 544,003 operations.
 - Origin arrival-delay KPIs are zero by design.
 
-Both marts group at calendar year + month + business entity; airport mart additionally groups by activity type. The previous daily-grain issue caused by grouping on date_key was corrected. Both duplicate-grain validation queries returned zero rows.
+Both marts group at calendar year + month + business entity; airport mart additionally groups by activity type. Both duplicate-grain checks returned zero rows.
 
-## Important scope limitations
-- All metrics above are validated for BTS January 2026 only.
+## dbt tests — all passed
+The user confirmed all six singular tests completed successfully in Fabric:
+1. Airline monthly grain uniqueness.
+2. Airport monthly grain uniqueness.
+3. Airline KPI consistency.
+4. Airport KPI consistency.
+5. Airline operations reconcile to fact.
+6. Airport operations reconcile to fact.
+
+## Scope limitations
+- Metrics are validated for BTS January 2026 only.
 - The five-column flight business key has not yet been validated across multiple months.
-- Six singular dbt tests have been committed under `tests/` but have not yet been run in Fabric:
-  1. Airline monthly grain uniqueness.
-  2. Airport monthly grain uniqueness.
-  3. Airline KPI consistency.
-  4. Airport KPI consistency.
-  5. Airline operations reconcile to fact.
-  6. Airport operations reconcile to fact.
+- These successful runs validate the current Fabric Lakehouse and current project configuration; they are not yet evidence of multi-environment promotion or CI deployment.
 
-## GitHub source strategy
-Fabric dbt jobs can run a GitHub-hosted dbt project by pulling a selected branch each run. Current documented GitHub-mode limitations:
-- `dbt_project.yml` must be at the GitHub repository root; nested dbt project directories are not supported.
-- Authentication currently requires a classic GitHub PAT.
-- Fabric runs the project; authoring/editing the GitHub-connected project happens in GitHub or a local editor, not in the Fabric UI.
+## Authoring and execution workflow
+1. Pull the latest `main` branch into the local VS Code checkout (`git pull`).
+2. Edit dbt SQL/YAML/tests locally in VS Code.
+3. Run local checks where supported, then commit and push (`git add`, `git commit`, `git push`).
+4. Run the connected GitHub project from the Fabric-managed dbt job and inspect the run output.
+5. Do not edit a second, unsynchronized copy of the dbt project in Fabric.
 
-Intended layout in this existing implementation repository:
-- `dbt_project.yml`
-- `models/`
-- `tests/`
-- optional `macros/`, `seeds/`, `snapshots/`
+Fabric's GitHub-connected dbt project requires `dbt_project.yml` at the repository root. Keep PATs, raw CSVs, OneLake data and workspace credentials out of Git.
 
-Keep the PAT, raw CSVs, OneLake Delta data and workspace credentials out of Git. The existing `My workspace` cannot use Fabric workspace Git integration, but this is separate from connecting the dbt job itself to a GitHub project.
+## Next milestone
+1. Build the Power BI semantic model over `fact_flight_performance`, `dim_date`, `dim_carrier`, `dim_airport` and the monthly marts.
+2. Define and validate core measures (operations, eligible arrivals, on-time arrivals, delayed arrivals, on-time rate, cancellations and diversions).
+3. Build a concise airline and airport performance report.
+4. Later, add dbt docs/lineage and CI quality gates, then validate the CDC-to-Fabric path separately.
 
-## Next steps
-1. Connect the existing dbt job to this GitHub repository using the root-level `dbt_project.yml`.
-2. Compare the committed SQL with the working Fabric models, validate adapter compatibility and run `dbt parse` / `dbt build`.
-3. Investigate and fix any failures; do not assume the six tests pass until run results confirm it.
-4. Build the Power BI semantic model and report.
+## Cost guardrail
+No F2 capacity, Warehouse or other paid resource is approved by this checkpoint.
