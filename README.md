@@ -2,7 +2,7 @@
 
 An enterprise-style airline data engineering portfolio focused on operational CDC, reliable event processing, historical airline data, Microsoft Fabric analytics and production-minded engineering.
 
-**Current status (28 December 2026):** local PostgreSQL → Debezium → Redpanda → Python consumer foundation implemented and exercised. Fabric batch analytics is complete through Bronze, Silver and dbt Gold reporting marts for BTS January 2026. dbt tests and Power BI remain.
+**Current status (29 December 2026):** local PostgreSQL → Debezium → Redpanda → Python consumer foundation implemented and exercised. Fabric batch analytics is complete through Bronze, Silver and dbt Gold reporting marts for BTS January 2026. The GitHub-connected Fabric dbt job has successfully run all committed models and all six singular tests. Power BI is the next analytical milestone.
 
 Project control, roadmap and decisions: https://github.com/mohamedkanfoudi/airline-platform-control
 
@@ -47,7 +47,7 @@ These are validations for the January 2026 source slice only. The flight busines
 - `docs/`: local setup, source validation, failure scenarios and operational runbooks.
 - dbt source files: repository-root `dbt_project.yml`, `models/` (staging, dimensions, facts, marts) and six singular SQL tests under `tests/`.
 
-**dbt source-control note:** a root-level dbt project baseline is now committed alongside the existing project folders—not nested under `fabric/dbt/`. It includes staging, dimension, fact and mart SQL plus six singular tests. These files were reconstructed from the validated design discussed in the project; compare them with the live Fabric job and run them before treating the GitHub copy as validated. Fabric's GitHub-connected dbt job requires `dbt_project.yml` at the repository root. Never commit the PAT or workspace credentials.
+**dbt source-control note:** the root-level dbt project is connected to the Fabric-managed dbt job. The committed staging, dimension, fact and mart SQL models and all six singular tests have now run successfully in Fabric (user-confirmed). GitHub is the source of truth for dbt code; edit SQL/YAML/tests in VS Code or GitHub, commit and push, then run the connected project in Fabric. Never commit the PAT or workspace credentials.
 
 ## Delivery plans
 
@@ -70,8 +70,7 @@ See [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md). The local stack is a
 
 ## Next milestones
 
-1. Connect the Fabric dbt job to the root-level GitHub dbt project.
-2. Validate the committed SQL against the live Fabric project and execute the six singular tests for monthly grain, KPI consistency and reconciliation.
-3. Publish the Power BI semantic model and dashboard.
-4. Validate the CDC-to-Fabric bridge and its cost before adding operational events to Fabric.
-5. Continue local command-path, projection-rebuild, integration-test and CI/CD hardening.
+1. Publish the Power BI semantic model and dashboard over the validated Gold models.
+2. Add dbt documentation/lineage and CI checks where practical.
+3. Validate the CDC-to-Fabric bridge and its cost before adding operational events to Fabric.
+4. Continue local command-path, projection-rebuild, integration-test and CI/CD hardening.
