@@ -83,14 +83,17 @@ Use measures based on existing fact columns: operations, eligible arrivals, on-t
 ## Power BI status — deferred
 Power BI semantic model/report work is intentionally postponed. Preserve the existing semantic model, visuals and the fact-and-dimension-only design decision; do not spend the next milestone adding visuals or polishing the report. When Power BI resumes, use `fact_flight_performance`, `dim_date`, `dim_carrier` and `dim_airport`; keep the monthly marts out of the current report.
 
-## Next active milestone
-Resume the local operational engineering proof in the control/implementation workstream:
-1. Implement a deterministic flight command path that updates the flight, appends `flight_events` and inserts `outbox_events` in one PostgreSQL transaction.
-2. Implement deterministic CQRS projection rebuild from `flight_events`.
-3. Automate Debezium connector configuration/registration and add a focused CDC delivery, duplicate-delivery and restart integration test.
-4. After these local paths are reproducible, evaluate a secure, supported and costed CDC-to-Fabric ingestion bridge. Resume Power BI later; continue dbt docs/lineage, CI quality gates and multi-month validation as subsequent hardening.
+## Current delivery decision — 2026-12-29
 
-**Deferred:** automated rollback/atomicity tests, including injected failures between the transactional writes. The command path must still use one PostgreSQL transaction; deferring its dedicated failure-injection tests does not mean accepting partial writes. Revisit these tests during a later reliability-hardening pass.
+The dbt implementation milestone is complete for the BTS January 2026 slice. The user confirmed all committed models and all six singular tests passed in Fabric. The five-column candidate flight key is validated only for January; do not imply multi-month uniqueness.
 
-## Cost guardrail
-No F2 capacity, Warehouse or other paid resource is approved by this checkpoint.
+**Next active milestone: CDC-to-Fabric integration**, beginning with C061 compatibility validation. Inspect actual tenant-supported ingress options and prove authentication, network reachability, event schema, ordering, checkpoint/replay and cost. Do not assume direct Redpanda-to-Fabric connectivity. See [CDC-to-Fabric plan](CDC_TO_FABRIC_PLAN.md).
+
+After CDC is flowing:
+1. Add BTS monthly manifest and immutable landing (C026).
+2. Add a restartable/idempotent monthly loader (C027).
+3. Validate the candidate flight key across months, then adapt Silver/dbt models for multi-month incremental inserts and reconciliation.
+
+Power BI semantic model/report work remains postponed. When resumed, retain the existing decision: use `fact_flight_performance`, `dim_date`, `dim_carrier` and `dim_airport`; exclude monthly marts from the first report.
+
+Rollback/atomicity failure-injection tests and broad hardening remain deferred. Essential CDC contract, idempotency and source-to-Fabric reconciliation checks remain required. No paid capacity or cloud resource is approved without an explicit cost estimate and user approval.
