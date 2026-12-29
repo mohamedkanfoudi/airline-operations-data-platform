@@ -2,7 +2,7 @@
 
 An enterprise-style airline data engineering portfolio focused on operational CDC, reliable event processing, historical airline data, Microsoft Fabric analytics and production-minded engineering.
 
-**Current status (29 December 2026):** local PostgreSQL → Debezium → Redpanda → Python consumer foundation implemented and exercised. Fabric batch analytics is complete through Bronze, Silver and dbt Gold reporting marts for BTS January 2026. The GitHub-connected Fabric dbt job has successfully run all committed models and all six singular tests. Power BI is the next analytical milestone.
+**Current status (29 December 2026):** local PostgreSQL → Debezium → Redpanda → Python consumer foundation implemented and exercised. Fabric Bronze/Silver and dbt Gold reporting marts are validated for BTS January 2026; all six committed singular dbt tests passed in the Fabric-managed job. The next milestone is CDC-to-Fabric integration. Multi-month BTS expansion follows after CDC is flowing; Power BI is postponed.
 
 Project control, roadmap and decisions: https://github.com/mohamedkanfoudi/airline-platform-control
 
@@ -23,7 +23,7 @@ The consumer includes event decoding, aggregate-version checks, database-backed 
 - **Analytical platform:** Microsoft Fabric Lakehouse / OneLake.
 - **Bronze/Silver:** Fabric PySpark ingestion, standardization and quality preparation.
 - **Gold:** Fabric-managed dbt job with staging views, dimensions, flight fact and airline/airport monthly reporting marts.
-- **Consumption:** Power BI semantic model and airline operations dashboard (next milestone).
+- **Consumption:** Power BI semantic model and airline operations dashboard (deferred until CDC integration and historical month expansion are stable).
 - **Engineering:** dbt tests/docs/lineage, automated tests, CI/CD, data quality, reconciliation, security, observability and cost/performance controls.
 
 The CDC-to-Fabric transport path will be selected only after a small compatibility spike. Local Redpanda is a development broker, not a promise of direct managed-service equivalence.
@@ -70,7 +70,8 @@ See [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md). The local stack is a
 
 ## Next milestones
 
-1. Publish the Power BI semantic model and dashboard over the validated Gold models.
-2. Add dbt documentation/lineage and CI checks where practical.
-3. Validate the CDC-to-Fabric bridge and its cost before adding operational events to Fabric.
-4. Continue local command-path, projection-rebuild, integration-test and CI/CD hardening.
+1. Start C061: validate a supported, secure and costed CDC ingress path from the existing local Redpanda stream into Fabric.
+2. Implement a thin bridge and append-only raw CDC landing in OneLake; preserve event envelopes and source metadata.
+3. Add idempotent canonical processing and reconcile with PostgreSQL.
+4. After CDC is flowing, add BTS months through a manifest and restartable loader; validate the five-column flight key across months before changing dbt models.
+5. Resume Power BI after CDC and multi-month history are stable. Broad rollback/failure-injection tests, CI/CD and hardening remain later work.
