@@ -80,11 +80,16 @@ The first Power BI semantic model/report is intentionally based on the flight-le
 
 Use measures based on existing fact columns: operations, eligible arrivals, on-time arrivals, delayed arrivals, cancellation/diversion counts and rates, average arrival delay, taxi/air time and delay-cause minutes. Use `dim_date`, `dim_carrier` and `dim_airport` for report slicing and grouping, respecting origin/destination role semantics. The validated dataset currently covers BTS January 2026 only.
 
-## Next milestone
-1. Finish validating and polishing the existing Power BI report using the fact and dimensions only; do not add more visuals unless a real analytical gap is identified.
-2. Validate KPI results against the January 2026 source/fact reconciliation baseline and check dimension relationships/filter directions, airport role-playing behavior, and blank/Unknown members.
-3. Document the semantic model, measure definitions and report decisions in GitHub.
-4. After the report is validated, resume the next engineering work: complete the remaining local transactional command/projection-rebuild proof, then evaluate a secure, supported and costed CDC-to-Fabric bridge. Continue dbt docs/lineage, CI quality gates and multi-month validation as subsequent hardening.
+## Power BI status — deferred
+Power BI semantic model/report work is intentionally postponed. Preserve the existing semantic model, visuals and the fact-and-dimension-only design decision; do not spend the next milestone adding visuals or polishing the report. When Power BI resumes, use `fact_flight_performance`, `dim_date`, `dim_carrier` and `dim_airport`; keep the monthly marts out of the current report.
+
+## Next active milestone
+Resume the local operational engineering proof in the control/implementation workstream:
+1. Implement a deterministic flight command path that updates the flight, appends `flight_events` and inserts `outbox_events` in one PostgreSQL transaction.
+2. Add automated rollback/atomicity tests, including failure between writes.
+3. Implement and test deterministic CQRS projection rebuild from `flight_events`.
+4. Automate Debezium connector configuration/registration and add a focused CDC delivery, duplicate-delivery and restart integration test.
+5. After these local paths are reproducible, evaluate a secure, supported and costed CDC-to-Fabric ingestion bridge. Resume Power BI later; continue dbt docs/lineage, CI quality gates and multi-month validation as subsequent hardening.
 
 ## Cost guardrail
 No F2 capacity, Warehouse or other paid resource is approved by this checkpoint.
