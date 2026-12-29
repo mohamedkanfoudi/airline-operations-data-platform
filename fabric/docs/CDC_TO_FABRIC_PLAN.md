@@ -1,0 +1,108 @@
+# CDC-to-Fabric Integration Plan
+
+**Status:** Active next milestone; bridge not yet selected or implemented.  
+**Last updated:** 2026-12-29  
+**Control plan:** https://github.com/mohamedkanfoudi/airline-platform-control/blob/main/CDC_FABRIC_INTEGRATION.md
+
+## Objective
+
+Deliver a thin, reliable path for synthetic operational flight events from the existing PostgreSQL/Debezium/Redpanda stack into Microsoft Fabric. First prove a supported ingress and land raw events in OneLake. Preserve event identity, aggregate version, source metadata and the original envelope so downstream processing can be replayed and reconciled.
+
+This operational stream is separate from historical BTS US domestic flight-performance data.
+
+## Existing local source path
+
+`PostgreSQL 16 outbox_events` → `Debezium Connect 2.7` → `Redpanda Kafka API` → `Python consumer`
+
+The local consumer currently handles Debezium envelope decoding, aggregate-version checks, database-backed idempotency, projection updates, offset commit after database processing, bounded retry, dead-letter handling and replay. It is a local consumer, not a Fabric bridge.
+
+## C061 — compatibility spike (next task)
+
+Do not assume Fabric can reach a developer's localhost Redpanda broker or that direct Redpanda-to-Eventstream connectivity is supported in the user's tenant.
+
+Inspect and compare tenant-supported options, potentially:
+- A Fabric-supported Kafka-compatible source/connector.
+- A managed broker/relay such as Azure Event Hubs, if available and cost-acceptable.
+- A controlled relay process that consumes Redpanda and publishes to a supported Fabric ingress/API.
+- A micro-batch file/OneLake landing fallback if streaming ingress is unavailable or unaffordable.
+
+For each option validate:
+1. Tenant feature availability and network reachability.
+2. Authentication/identity and secret handling.
+3. Event envelope/schema preservation.
+4. Partition/key behavior and per-aggregate ordering.
+5. Checkpointing, duplicate delivery, restart and replay.
+6. Throughput/latency limits and operational complexity.
+7. Cost estimate, including capacity and any always-on bridge compute.
+
+**Acceptance:** a written architecture decision plus a minimal connectivity proof through a supported tenant path, or a clear blocker and selected fallback. Do not provision paid capacity/resources without explicit approval.
+
+## Target logical flow
+
+`PostgreSQL outbox` → `Debezium` → `Redpanda` → `selected secure bridge` → `Fabric raw landing` → `canonical operational events` → `reconciliation / analytical model`
+
+Transport remains undecided until C061 passes.
+
+## Raw event contract
+
+Preserve the original Debezium envelope and retain, where available:
+- event_id, aggregate_type, aggregate_id, aggregate_version, event_type and payload;
+- source topic, partition and offset;
+- Debezium operation/source metadata and source commit timestamp;
+- Fabric ingestion timestamp and ingestion/run identifier;
+- schema/contract version and raw payload.
+
+Keep event time, source commit time, broker time and Fabric ingestion time distinct. Retain unknown event types in raw landing rather than silently discarding them.
+
+## Correctness requirements
+
+- Deduplicate by stable event_id.
+- Validate per-aggregate ordering with aggregate_version, not timestamps alone.
+- Design downstream effects to be idempotent under at-least-once delivery.
+- Define tombstone/delete and schema evolution behavior.
+- Reconcile a bounded source window against PostgreSQL using event IDs, counts and latest aggregate versions.
+- Keep synthetic operational events clearly separated from BTS facts.
+- Do not claim global exactly-once across PostgreSQL, Redpanda and Fabric.
+
+## Delivery phases
+
+1. C061: compatibility and cost spike.
+2. C062: implement selected bridge/configuration with credentials externalized.
+3. C063: append-only raw CDC landing in OneLake with source metadata.
+4. C064: canonical Bronze/Silver processing, unknown/malformed event handling and idempotent restart.
+5. C065: replay/duplicate/order checks and PostgreSQL-to-Fabric reconciliation.
+6. C066: event-history/current-state analytical model with explicit grains.
+
+The complete transactional business command path and deterministic projection rebuild remain outstanding local engineering work, but are not automatic blockers to the bridge spike. Inspect the actual outbox payload and connector behavior first. Add only the minimum prerequisite needed for a meaningful source event.
+
+## After CDC is flowing: expand BTS history
+
+- C026: monthly download manifest and immutable landing.
+- C027: restartable/idempotent monthly loader.
+- Add additional months as inserts/partitions; do not overwrite previous raw source versions.
+- Revalidate `flight_date + carrier + flight_number + origin + destination` across all included months.
+- Update Silver/dbt incremental models only after uniqueness, grain and reconciliation are proven.
+- Reconcile counts and key metrics by month.
+
+Power BI is postponed until CDC integration and multi-month history are stable.
+
+## Current Fabric baseline
+
+- Workspace: `My workspace`; Lakehouse: `airline_lakehouse`.
+- Bronze/Silver: BTS January 2026 plus five OurAirports datasets, 715,229 rows total.
+- dbt staging, dimensions, flight fact and two monthly marts successfully executed.
+- All six singular dbt tests passed in Fabric (user-confirmed).
+- January fact: 544,003 rows; candidate key unique for January only.
+- No F2 capacity, Eventstream/Eventhouse or other paid resource is approved.
+
+## Resume checklist
+
+Inspect the latest implementation files and commit history before coding:
+- `docker-compose.yml`
+- `source-database/migrations/001_operational_core.sql` through `005_dead_letter_claim_recovery.sql`
+- `consumer/src/consumer.py`, `consumer/src/replay_dead_letter.py`
+- Debezium connector registration/configuration evidence (currently not version-controlled as a reproducible setup artifact)
+- `fabric/notebooks/nb_01_bronze_ingestion.ipynb`, `nb_02_silver_quality.ipynb`
+- `fabric/docs/DBT_GOLD_CHECKPOINT.md`
+
+Start with C061; do not start Power BI or multi-month BTS loading first.
