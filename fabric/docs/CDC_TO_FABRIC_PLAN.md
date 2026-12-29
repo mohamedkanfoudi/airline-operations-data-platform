@@ -43,6 +43,27 @@ For each option validate:
 
 **Acceptance:** a written architecture decision plus a minimal connectivity proof through a supported tenant path, or a clear blocker and selected fallback. Do not provision paid capacity/resources without explicit approval.
 
+## First candidate to validate (not yet selected)
+
+The most promising low-friction candidate is a **push relay**:
+
+`Redpanda (local Docker)` → `small relay container on the same Docker network` → `Fabric Eventstream custom endpoint using Kafka protocol` → `Eventhouse/KQL database` → `OneLake availability` → `Lakehouse/Notebook analysis`.
+
+Why this candidate is first:
+- Fabric Eventstream supports a custom endpoint source that accepts producers using the Apache Kafka protocol. The documented Kafka connection uses SASL_SSL/PLAIN; credentials must be kept outside Git.
+- The alternative Eventstream Apache Kafka source connector pulls from an existing broker, but requires the broker to be publicly accessible or connected through streaming virtual-network injection. The current Redpanda broker is local Docker on localhost, so it is not directly reachable by that connector.
+- Do not assume Eventstream → Lakehouse is the right raw CDC landing. Microsoft's Lakehouse destination documentation warns that schema changes can cause columns or entire records to be lost and says Lakehouse is not recommended for streaming database CDC. Prefer validating Eventhouse for the raw semi-structured stream, then enable OneLake availability if supported.
+- Eventhouse OneLake availability exposes KQL data in Delta format for Fabric notebooks/Lakehouse and near-real-time access. Its OneLake copy follows the KQL retention policy; no extra storage charge is documented for enabling OneLake availability, but Fabric capacity consumption still applies.
+
+Official references:
+- [Eventstream custom endpoint source](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/add-source-custom-app)
+- [Eventstream Kafka source prerequisites](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/add-source-apache-kafka)
+- [Eventstream Lakehouse destination schema warning](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/add-destination-lakehouse)
+- [Eventhouse OneLake availability](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-house-onelake-availability)
+- [Eventstream delivery and retention limits](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview)
+
+This is a research-backed candidate, not a decision. Confirm Eventstream/Eventhouse availability and trial/capacity behavior in the user's actual workspace before building it.
+
 ## Target logical flow
 
 `PostgreSQL outbox` → `Debezium` → `Redpanda` → `selected secure bridge` → `Fabric raw landing` → `canonical operational events` → `reconciliation / analytical model`
