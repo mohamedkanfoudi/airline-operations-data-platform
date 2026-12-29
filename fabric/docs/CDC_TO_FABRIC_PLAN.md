@@ -16,6 +16,12 @@ This operational stream is separate from historical BTS US domestic flight-perfo
 
 The local consumer currently handles Debezium envelope decoding, aggregate-version checks, database-backed idempotency, projection updates, offset commit after database processing, bounded retry, dead-letter handling and replay. It is a local consumer, not a Fabric bridge.
 
+## Existing outbox contract and local topology
+
+The committed outbox table in `source-database/migrations/001_operational_core.sql` contains `event_id`, `aggregate_type`, `aggregate_id`, `aggregate_version`, `event_type`, `schema_version`, `payload` and `created_at` (plus `published_at`). The local consumer subscribes by default to `airline.public.outbox_events` and currently applies `FlightCreated` and `FlightStatusChanged`; unsupported event types are recorded as ignored by the local projection consumer. The Fabric raw landing should preserve all event types and their raw envelopes, not inherit the local consumer's supported-event filter.
+
+Docker Compose exposes Redpanda externally on `localhost:19092` and internally to containers on `redpanda:9092`. Debezium Connect exposes its REST API on `localhost:8083`. These are local development endpoints, not public cloud endpoints. The Debezium connector has been configured/exercised locally, but a reproducible connector registration/configuration artifact is not currently present in the tracked repository tree.
+
 ## C061 — compatibility spike (next task)
 
 Do not assume Fabric can reach a developer's localhost Redpanda broker or that direct Redpanda-to-Eventstream connectivity is supported in the user's tenant.
