@@ -1,7 +1,7 @@
 # Project State
 
-**As of:** 2026-12-28  
-**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric Bronze/Silver and dbt Gold marts implemented and reconciled; dbt tests and Power BI remain  
+**As of:** 2026-12-29  
+**Status:** Local CDC/event consumer foundation implemented and exercised; Fabric Bronze/Silver and dbt Gold models, reporting marts and all six singular tests successfully executed; Power BI is the next analytical milestone  
 **Control repository:** https://github.com/mohamedkanfoudi/airline-platform-control
 
 ## Implemented
@@ -75,12 +75,24 @@ The project targets Microsoft Fabric as its primary analytical platform:
 - Keep synthetic operational events clearly distinguished from BTS historical facts.
 - Do not claim global exactly-once processing.
 
-## Resume checkpoint — 2026-12-28
+## Resume checkpoint — 2026-12-29
 - Fabric Lakehouse Bronze/Silver and dbt Gold fact/dimensions/reporting marts are implemented and validated for BTS January 2026.
 - Both reporting marts are truly monthly-grain; airline and airport totals reconcile to the 544,003-row fact.
 - Duplicate-grain checks returned no rows.
-- The six singular dbt tests and model SQL files are now committed under root-level `models/` and `tests/`; next validate the GitHub project in Fabric and run the tests.
-- Next dbt task: connect the existing Fabric dbt job to this GitHub repository using the repository-root `dbt_project.yml`, then validate the committed SQL against the working Fabric models and execute all six tests.
+- The root-level dbt project is connected to the Fabric-managed dbt job through GitHub.
+- User confirmed that all dbt models and all six singular tests ran successfully in Fabric.
+- The dbt implementation milestone is complete for the January 2026 slice; do not repeat the adapter/source setup work unless the project changes.
+- Next analytical milestone: create the Power BI semantic model and report over the Gold fact and monthly marts.
 - Current Fabric workspace is `My workspace`; it cannot use Fabric workspace Git integration. The dbt job's GitHub project connection is a separate feature.
 - Next product milestone after tests: Power BI semantic model and report.
 - No F2 capacity, Warehouse or other paid resource is approved.
+
+
+## dbt completion evidence — 2026-12-29
+
+- GitHub-hosted root dbt project is connected to the Fabric-managed dbt job.
+- Staging views, dimensions, flight fact and both monthly reporting marts completed successfully.
+- All six singular tests completed successfully in Fabric: airline and airport mart grain uniqueness, KPI consistency, and operations reconciliation to the fact.
+- User confirmed the full run passed. Preserve the current successful GitHub version as the dbt baseline.
+- Scope remains BTS January 2026; the five-column flight key still requires revalidation before expanding to multiple months.
+- Next: Power BI semantic model/report. Later: dbt documentation/lineage and CI quality gates, then validated CDC-to-Fabric integration.
