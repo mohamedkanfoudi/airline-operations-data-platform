@@ -52,6 +52,7 @@ These are validations for the January 2026 source slice only. The flight busines
 ## Delivery plans
 
 - [Fabric MVP plan](docs/FABRIC_MVP_PLAN.md): batch-first OneLake Bronze/Silver/Gold and Power BI delivery.
+- [CDC-to-Fabric integration plan](fabric/docs/CDC_TO_FABRIC_PLAN.md): active bridge compatibility spike, raw landing, correctness and resume checklist.
 - [dbt implementation plan](https://github.com/mohamedkanfoudi/airline-platform-control/blob/main/DBT_IMPLEMENTATION_PLAN.md): adapter decision gate, modelling standards, tests, lineage and CI/CD.
 - [Source validation plan](docs/SOURCE_VALIDATION_PLAN.md): staged BTS and OurAirports inputs, profiling and ingestion contracts.
 
